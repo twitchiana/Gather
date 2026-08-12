@@ -10,8 +10,17 @@
     .recipe-meta{display:flex;gap:7px;flex-wrap:wrap;margin:-2px 0 10px;color:var(--muted);font-size:11px;font-weight:800}.recipe-meta span{background:#f2efe9;border-radius:999px;padding:5px 7px}
     .source-link{display:inline-block;margin-top:18px;font-weight:850;text-decoration:underline}
     .engine-note{font-size:11px;color:var(--muted);margin-top:5px}
+    .edamam-credit{display:flex;justify-content:flex-end;margin:8px 0 0;min-height:22px}.edamam-credit #edamam-badge{transform:scale(.72);transform-origin:right top}
   `;
   document.head.appendChild(style);
+
+  if(!document.querySelector('script[src*="developer.edamam.com/attribution/badge.js"]')){
+    const badgeScript=document.createElement('script');badgeScript.src='https://developer.edamam.com/attribution/badge.js';badgeScript.async=true;document.head.appendChild(badgeScript);
+  }
+  if(!document.getElementById('gatherEdamamCredit')){
+    const credit=document.createElement('div');credit.id='gatherEdamamCredit';credit.className='edamam-credit';credit.innerHTML='<div id="edamam-badge" data-color="transparent"></div>';
+    document.getElementById('recipes')?.insertAdjacentElement('afterend',credit);
+  }
 
   function rejectedIds(){
     return Object.entries(state.votes||{})
@@ -40,12 +49,12 @@
     if(!force&&poolSig===sig&&pool.length)return;
     loading=true;failed=false;
     const b=document.getElementById('recipes');
-    if(b)b.innerHTML='<div class="loading">Building your For You dinners…</div>';
+    if(b)b.innerHTML='<div class="loading">Finding TikTok/Pinterest-style dinner ideas…</div>';
     try{
       const url=RECIPE_API+'?mode=search&household='+encodeURIComponent(HOUSE);
       const r=await fetch(url,{cache:'no-store'});
       const d=await r.json();
-      if(!r.ok||!Array.isArray(d.recipes))throw new Error(d?.detail||d?.error||'Recipe search failed');
+      if(!r.ok||!Array.isArray(d.recipes)||!d.recipes.length)throw new Error(d?.detail||d?.error||'No recipes returned');
       if(sig!==searchSignature()){loading=false;return fetchPool(true)}
       pool=d.recipes;
       poolSig=sig;
@@ -53,12 +62,12 @@
       loading=false;
       renderRecipes(true);
       const status=document.getElementById('status');
-      if(status)status.textContent='Shared + synced · For You dinner feed';
+      if(status)status.textContent='Shared + synced · social-style For You feed';
     }catch(e){
       console.error('Gather recipe engine:',e);
       loading=false;failed=true;
       const status=document.getElementById('status');
-      if(status)status.textContent='For You feed unavailable — using backup recipes';
+      if(status)status.textContent='Edamam free feed unavailable — using backup recipes';
       fallbackRenderRecipes(true);
     }
   }
@@ -107,7 +116,8 @@
         renderRecipes(false);
         restoreMobileIndex(keepIndex);
       }
-      action('vote',{mealId:ro.id,person:p,value:v,meal:ro});
+      const storedMeal=String(ro.id).startsWith('ed:')?{id:ro.id,name:ro.name,thumb:'',area:ro.area}:ro;
+      action('vote',{mealId:ro.id,person:p,value:v,meal:storedMeal});
     };
     return b;
   }
@@ -120,11 +130,10 @@
     const rejected=new Set(rejectedIds());
     const allowed=pool.filter(m=>!rejected.has(String(m.id)));
     shown=allowed.slice(0,6);
-    if(shown.length<6&&!loading)fetchPool(true);
 
     const pref=state.cuisinePref||'any';
-    const prefLabels={any:'For You · pescatarian weeknight ideas',british_american:'For You · British / American',asian:'For You · Asian',italian:'For You · Italian'};
-    const tags=(state.ideas||[]).join(', '),passed=[...rejected].filter(x=>x.startsWith('spoon:')).length;
+    const prefLabels={any:'For You · social-style pescatarian dinners',british_american:'For You · British / American',asian:'For You · Asian',italian:'For You · Italian'};
+    const tags=(state.ideas||[]).join(', '),passed=[...rejected].filter(x=>x.startsWith('ed:')||x.startsWith('spoon:')).length;
     const hint=document.getElementById('recipeHint');
     if(hint)hint.textContent=prefLabels[pref]+(tags?' · '+tags:'')+(passed?' · '+passed+' passed this week':'');
 
@@ -168,7 +177,8 @@
   };
 
   openRecipe=async function(mealId){
-    if(!String(mealId).startsWith('spoon:')){fallbackOpenRecipe(mealId);return}
+    const external=String(mealId).startsWith('ed:')||String(mealId).startsWith('spoon:');
+    if(!external){fallbackOpenRecipe(mealId);return}
     if(failed){fallbackOpenRecipe(mealId);return}
     id('modalBack').classList.add('show');
     id('modalTitle').textContent='Loading…';
@@ -198,6 +208,6 @@
 
   loadCatalogue=function(){return fetchPool(true)};
   pool=[];poolSig='';renderKey='';failed=false;
-  const b=document.getElementById('recipes');if(b)b.innerHTML='<div class="loading">Building your For You dinners…</div>';
+  const b=document.getElementById('recipes');if(b)b.innerHTML='<div class="loading">Finding TikTok/Pinterest-style dinner ideas…</div>';
   fetchPool(true);
 })();
