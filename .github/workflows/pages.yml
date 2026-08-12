@@ -29,11 +29,15 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
+          import os
           p = Path('index.html')
           s = p.read_text()
-          scripts = '<script src="cuisine.js"></script>\n<script src="spoonacular.js"></script>\n'
+          version = os.environ.get('GITHUB_SHA','dev')[:12]
+          scripts = f'<script src="cuisine.js?v={version}"></script>\n<script src="spoonacular.js?v={version}"></script>\n'
           if 'spoonacular.js' not in s:
               s = s.replace('</body>', scripts + '</body>')
+          s = s.replace("navigator.serviceWorker.register('sw.js')", f"navigator.serviceWorker.register('sw.js?v={version}')")
+          s = s.replace('</head>', f'<meta name="gather-build" content="{version}">\n</head>')
           p.write_text(s)
           PY
       - name: Upload site
