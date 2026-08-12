@@ -40,7 +40,7 @@
     if(!force&&poolSig===sig&&pool.length)return;
     loading=true;failed=false;
     const b=document.getElementById('recipes');
-    if(b)b.innerHTML='<div class="loading">Finding familiar pescatarian dinners…</div>';
+    if(b)b.innerHTML='<div class="loading">Building your For You dinners…</div>';
     try{
       const url=RECIPE_API+'?mode=search&household='+encodeURIComponent(HOUSE);
       const r=await fetch(url,{cache:'no-store'});
@@ -53,20 +53,62 @@
       loading=false;
       renderRecipes(true);
       const status=document.getElementById('status');
-      if(status)status.textContent='Shared + synced · pescatarian recipe library';
+      if(status)status.textContent='Shared + synced · For You dinner feed';
     }catch(e){
       console.error('Gather recipe engine:',e);
       loading=false;failed=true;
       const status=document.getElementById('status');
-      if(status)status.textContent='New recipe library unavailable — using backup recipes';
+      if(status)status.textContent='For You feed unavailable — using backup recipes';
       fallbackRenderRecipes(true);
     }
+  }
+
+  function updateCardVotes(card,ro){
+    const v=(state.votes||{})[ro.id]||{},matched=v.a==='yes'&&v.b==='yes';
+    card.querySelectorAll('[data-person][data-value]').forEach(btn=>{
+      const current=v[btn.dataset.person];
+      btn.className=(current===btn.dataset.value?'active ':'')+btn.dataset.value;
+    });
+    let flag=card.querySelector('.matchflag');
+    if(matched&&!flag){flag=el('div','matchflag','♥ You both want this');card.querySelector('.recipefoot')?.append(flag)}
+    if(!matched&&flag)flag.remove();
+  }
+
+  function currentMobileIndex(){
+    const grid=document.getElementById('recipes');
+    if(!grid||!window.matchMedia('(max-width:620px)').matches)return 0;
+    const cards=[...grid.querySelectorAll('.recipe')];
+    if(!cards.length)return 0;
+    let best=0,bestDist=Infinity;
+    cards.forEach((card,i)=>{const d=Math.abs(card.offsetLeft-grid.scrollLeft-grid.offsetLeft);if(d<bestDist){bestDist=d;best=i}});
+    return best;
+  }
+
+  function restoreMobileIndex(index){
+    const grid=document.getElementById('recipes');
+    if(!grid||!window.matchMedia('(max-width:620px)').matches)return;
+    requestAnimationFrame(()=>{
+      const cards=[...grid.querySelectorAll('.recipe')];
+      if(!cards.length)return;
+      const target=cards[Math.min(index,cards.length-1)];
+      grid.scrollTo({left:Math.max(0,target.offsetLeft-grid.offsetLeft),behavior:'smooth'});
+    });
   }
 
   function cardVoteButton(ro,p,v,label,current){
     const b=el('button',(current===v?'active ':'')+v,label);
     b.dataset.person=p;b.dataset.value=v;
-    b.onclick=()=>action('vote',{mealId:ro.id,person:p,value:v,meal:ro});
+    b.onclick=()=>{
+      if(v==='no'&&current!=='no'){
+        const keepIndex=currentMobileIndex();
+        state.votes??={};
+        state.votes[ro.id]??={a:null,b:null};
+        state.votes[ro.id][p]='no';
+        renderRecipes(false);
+        restoreMobileIndex(keepIndex);
+      }
+      action('vote',{mealId:ro.id,person:p,value:v,meal:ro});
+    };
     return b;
   }
 
@@ -81,19 +123,26 @@
     if(shown.length<6&&!loading)fetchPool(true);
 
     const pref=state.cuisinePref||'any';
-    const prefLabels={any:'Familiar pescatarian dinners',british_american:'British / American',asian:'Asian',italian:'Italian'};
+    const prefLabels={any:'For You · pescatarian weeknight ideas',british_american:'For You · British / American',asian:'For You · Asian',italian:'For You · Italian'};
     const tags=(state.ideas||[]).join(', '),passed=[...rejected].filter(x=>x.startsWith('spoon:')).length;
     const hint=document.getElementById('recipeHint');
-    if(hint)hint.textContent=prefLabels[pref]+(tags?' · based on: '+tags:'')+(passed?' · '+passed+' passed this week':'');
+    if(hint)hint.textContent=prefLabels[pref]+(tags?' · '+tags:'')+(passed?' · '+passed+' passed this week':'');
 
-    const nextKey=JSON.stringify({ids:shown.map(x=>x.id),votes:shown.map(x=>state.votes?.[x.id]||null)});
-    if(!force&&nextKey===renderKey)return;
+    const nextKey=shown.map(x=>String(x.id)).join('|');
+    const grid=document.getElementById('recipes');
+    if(!grid)return;
+
+    if(!force&&nextKey===renderKey&&grid.querySelector('.recipe')){
+      grid.querySelectorAll('.recipe[data-meal-id]').forEach(card=>{
+        const m=shown.find(x=>String(x.id)===card.dataset.mealId);
+        if(m)updateCardVotes(card,recipeObj(m));
+      });
+      return;
+    }
     renderKey=nextKey;
 
-    const b=document.getElementById('recipes');
-    if(!b)return;
-    b.innerHTML='';
-    if(!shown.length){b.innerHTML='<div class="loading">No more matches in this batch — tap “New six”.</div>';return}
+    grid.innerHTML='';
+    if(!shown.length){grid.innerHTML='<div class="loading">No more matches in this batch — tap “New six”.</div>';return}
 
     shown.forEach(m=>{
       const ro=recipeObj(m),v=(state.votes||{})[ro.id]||{},matched=v.a==='yes'&&v.b==='yes';
@@ -114,7 +163,7 @@
       const rb=el('div','votes');rb.append(cardVoteButton(ro,'b','yes','❤️',v.b),cardVoteButton(ro,'b','maybe','🤷',v.b),cardVoteButton(ro,'b','no','✕',v.b));
       foot.append(rb);
       if(matched)foot.append(el('div','matchflag','♥ You both want this'));
-      body.append(foot);card.append(body);b.append(card);
+      body.append(foot);card.append(body);grid.append(card);
     });
   };
 
@@ -149,6 +198,6 @@
 
   loadCatalogue=function(){return fetchPool(true)};
   pool=[];poolSig='';renderKey='';failed=false;
-  const b=document.getElementById('recipes');if(b)b.innerHTML='<div class="loading">Finding familiar pescatarian dinners…</div>';
+  const b=document.getElementById('recipes');if(b)b.innerHTML='<div class="loading">Building your For You dinners…</div>';
   fetchPool(true);
 })();
