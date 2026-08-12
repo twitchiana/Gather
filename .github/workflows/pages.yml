@@ -43,48 +43,48 @@ jobs:
           s = s.replace("navigator.serviceWorker.register('sw.js')", f"navigator.serviceWorker.register('sw.js?v={version}')")
 
           mobile_css = r'''
-.mobile-shuffle{display:none}
-@media(max-width:620px){
-  .recipegrid{
-    display:flex;
-    grid-template-columns:none;
-    gap:12px;
-    overflow-x:auto;
-    overflow-y:hidden;
-    scroll-snap-type:x mandatory;
-    scroll-padding-left:0;
-    -webkit-overflow-scrolling:touch;
-    scrollbar-width:none;
-    padding:2px 12vw 12px 0;
-    margin-right:-14px;
-  }
-  .recipegrid::-webkit-scrollbar{display:none}
-  .recipegrid .recipe{
-    flex:0 0 calc(100vw - 52px);
-    width:calc(100vw - 52px);
-    scroll-snap-align:start;
-    scroll-snap-stop:always;
-  }
-  .recipegrid .loading{flex:0 0 100%;width:100%}
-  .mobile-shuffle{
-    position:fixed;
-    right:14px;
-    bottom:calc(66px + env(safe-area-inset-bottom));
-    z-index:42;
-    display:flex;
-    align-items:center;
-    gap:7px;
-    border:0;
-    border-radius:999px;
-    padding:12px 16px;
-    background:var(--orange);
-    color:var(--ink);
-    font-weight:900;
-    box-shadow:0 8px 24px rgba(0,0,0,.2);
-  }
-  .mobile-shuffle:active{transform:scale(.97)}
-}
-'''
+          .mobile-shuffle{display:none}
+          @media(max-width:620px){
+            .recipegrid{
+              display:flex;
+              grid-template-columns:none;
+              gap:12px;
+              overflow-x:auto;
+              overflow-y:hidden;
+              scroll-snap-type:x mandatory;
+              scroll-padding-left:0;
+              -webkit-overflow-scrolling:touch;
+              scrollbar-width:none;
+              padding:2px 12vw 12px 0;
+              margin-right:-14px;
+            }
+            .recipegrid::-webkit-scrollbar{display:none}
+            .recipegrid .recipe{
+              flex:0 0 calc(100vw - 52px);
+              width:calc(100vw - 52px);
+              scroll-snap-align:start;
+              scroll-snap-stop:always;
+            }
+            .recipegrid .loading{flex:0 0 100%;width:100%}
+            .mobile-shuffle{
+              position:fixed;
+              right:14px;
+              bottom:calc(66px + env(safe-area-inset-bottom));
+              z-index:42;
+              display:flex;
+              align-items:center;
+              gap:7px;
+              border:0;
+              border-radius:999px;
+              padding:12px 16px;
+              background:var(--orange);
+              color:var(--ink);
+              font-weight:900;
+              box-shadow:0 8px 24px rgba(0,0,0,.2);
+            }
+            .mobile-shuffle:active{transform:scale(.97)}
+          }
+          '''
           if '.mobile-shuffle{display:none}' not in s:
               s = s.replace('</style>', mobile_css + '\n</style>')
 
@@ -93,17 +93,15 @@ jobs:
               s = s.replace('<nav class="bottomnav">', mobile_button + '<nav class="bottomnav">')
 
           mobile_js = r'''
-<script>
-(function(){
-  const mobile=document.getElementById('mobileShuffleBtn');
-  const desktop=document.getElementById('shuffleBtn');
-  if(mobile&&desktop){
-    mobile.addEventListener('click',()=>desktop.click());
-  }
-})();
-</script>
-'''
-          if 'mobileShuffleBtn' in s and 'mobile.addEventListener' not in s:
+          <script>
+          (function(){
+            const mobile=document.getElementById('mobileShuffleBtn');
+            const desktop=document.getElementById('shuffleBtn');
+            if(mobile&&desktop){mobile.addEventListener('click',()=>desktop.click());}
+          })();
+          </script>
+          '''
+          if 'id="mobileShuffleBtn"' in s and 'mobile.addEventListener' not in s:
               s = s.replace('</body>', mobile_js + '</body>')
 
           s = s.replace('</head>', f'<meta name="gather-build" content="{version}">\n</head>')
