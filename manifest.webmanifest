@@ -1,0 +1,11 @@
+{
+  "name": "Gather — Twitch + Ruby",
+  "short_name": "Gather",
+  "description": "A shared vegetarian recipe and grocery planner for Twitch and Ruby.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f0e8",
+  "theme_color": "#171717",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
