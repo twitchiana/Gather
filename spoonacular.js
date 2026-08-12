@@ -29,7 +29,7 @@
 
   recipeObj=function(m){
     if(m&&m.id!==undefined&&m.name!==undefined){
-      return {id:String(m.id),name:m.name,thumb:m.thumb||'',area:m.area||'Vegetarian',readyInMinutes:m.readyInMinutes||null,sourceName:m.sourceName||''};
+      return {id:String(m.id),name:m.name,thumb:m.thumb||'',area:m.area||'Pescatarian',readyInMinutes:m.readyInMinutes||null,sourceName:m.sourceName||''};
     }
     return fallbackRecipeObj(m);
   };
@@ -40,7 +40,7 @@
     if(!force&&poolSig===sig&&pool.length)return;
     loading=true;failed=false;
     const b=document.getElementById('recipes');
-    if(b)b.innerHTML='<div class="loading">Finding familiar vegetarian dinners…</div>';
+    if(b)b.innerHTML='<div class="loading">Finding familiar pescatarian dinners…</div>';
     try{
       const url=RECIPE_API+'?mode=search&household='+encodeURIComponent(HOUSE);
       const r=await fetch(url,{cache:'no-store'});
@@ -53,7 +53,7 @@
       loading=false;
       renderRecipes(true);
       const status=document.getElementById('status');
-      if(status)status.textContent='Shared + synced · larger recipe library';
+      if(status)status.textContent='Shared + synced · pescatarian recipe library';
     }catch(e){
       console.error('Gather recipe engine:',e);
       loading=false;failed=true;
@@ -81,7 +81,7 @@
     if(shown.length<6&&!loading)fetchPool(true);
 
     const pref=state.cuisinePref||'any';
-    const prefLabels={any:'Popular vegetarian dinners',british_american:'British / American',asian:'Asian',italian:'Italian'};
+    const prefLabels={any:'Familiar pescatarian dinners',british_american:'British / American',asian:'Asian',italian:'Italian'};
     const tags=(state.ideas||[]).join(', '),passed=[...rejected].filter(x=>x.startsWith('spoon:')).length;
     const hint=document.getElementById('recipeHint');
     if(hint)hint.textContent=prefLabels[pref]+(tags?' · based on: '+tags:'')+(passed?' · '+passed+' passed this week':'');
@@ -100,11 +100,11 @@
       const card=el('article','recipe');card.dataset.mealId=ro.id;
       const ph=el('div','photo');
       const img=new Image();img.src=ro.thumb;img.alt=ro.name;img.loading='lazy';
-      ph.append(img,el('span','area',ro.area||'Vegetarian'));card.append(ph);
+      ph.append(img,el('span','area',ro.area||'Pescatarian'));card.append(ph);
       const body=el('div','recipebody');body.append(el('h3','',ro.name));
       const meta=el('div','recipe-meta');
       if(ro.readyInMinutes)meta.append(el('span','',ro.readyInMinutes+' min'));
-      meta.append(el('span','','Vegetarian'));
+      meta.append(el('span','','Pescatarian'));
       body.append(meta);
       const view=el('button','view','View recipe →');view.onclick=()=>openRecipe(ro.id);body.append(view);
       const foot=el('div','recipefoot');
@@ -149,6 +149,6 @@
 
   loadCatalogue=function(){return fetchPool(true)};
   pool=[];poolSig='';renderKey='';failed=false;
-  const b=document.getElementById('recipes');if(b)b.innerHTML='<div class="loading">Finding familiar vegetarian dinners…</div>';
+  const b=document.getElementById('recipes');if(b)b.innerHTML='<div class="loading">Finding familiar pescatarian dinners…</div>';
   fetchPool(true);
 })();
