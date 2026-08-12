@@ -33,7 +33,7 @@ jobs:
           p = Path('index.html')
           s = p.read_text()
           version = os.environ.get('GITHUB_SHA','dev')[:12]
-          scripts = f'<script src="fallback-fix.js?v={version}"></script>\n<script src="cuisine.js?v={version}"></script>\n<script src="spoonacular.js?v={version}"></script>\n'
+          scripts = f'<script src="fallback-fix.js?v={version}"></script>\n<script src="cuisine.js?v={version}"></script>\n<script src="recipe-status.js?v={version}"></script>\n<script src="spoonacular.js?v={version}"></script>\n'
           if 'spoonacular.js' not in s:
               s = s.replace('</body>', scripts + '</body>')
 
