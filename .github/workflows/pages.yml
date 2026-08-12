@@ -25,14 +25,15 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Add cuisine controls
+      - name: Add Gather app enhancements
         run: |
           python - <<'PY'
           from pathlib import Path
           p = Path('index.html')
           s = p.read_text()
-          if 'cuisine.js' not in s:
-              s = s.replace('</body>', '<script src="cuisine.js"></script>\n</body>')
+          scripts = '<script src="cuisine.js"></script>\n<script src="spoonacular.js"></script>\n'
+          if 'spoonacular.js' not in s:
+              s = s.replace('</body>', scripts + '</body>')
           p.write_text(s)
           PY
       - name: Upload site
