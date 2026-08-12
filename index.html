@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171717">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gather">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Gather — Twitch + Ruby</title>
+<style>
+:root{--ink:#171717;--cream:#f4f0e8;--paper:#fff;--orange:#ff6a1a;--muted:#77736e;--line:#dcd6cc;--green:#dbead9;--red:#f4dddd}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}button{cursor:pointer}a{color:inherit}
+.shell{max-width:1100px;margin:auto;padding:18px 18px 100px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 22px}
+.brand{font-weight:1000;font-size:30px;letter-spacing:-1.8px}.brand i{color:var(--orange);font-style:normal}
+.topactions{display:flex;gap:8px;align-items:center}.pillbtn{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:9px 13px;font-weight:700}.solid{background:var(--ink);color:#fff}
+.hero{background:var(--ink);color:#fff;border-radius:28px;padding:30px 24px 25px;overflow:hidden;position:relative}.hero:after{content:"";position:absolute;width:180px;height:180px;background:var(--orange);border-radius:50%;right:-75px;top:-80px}
+.eyebrow{color:#ff9d67;font-weight:800;text-transform:uppercase;font-size:12px;letter-spacing:.9px}.hero h1{font-size:clamp(40px,8vw,76px);line-height:.9;letter-spacing:-4px;margin:12px 0 18px;max-width:760px}
+.searchrow{display:flex;gap:8px;position:relative;z-index:1}.searchrow input{flex:1;min-width:0;background:#fff;color:var(--ink);border:0;border-radius:999px;padding:15px 18px;font-size:16px}.searchrow button{border:0;background:var(--orange);color:#111;border-radius:999px;padding:0 19px;font-weight:900}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;position:relative;z-index:1}.chip{display:flex;align-items:center;gap:6px;background:#fff;color:#111;border-radius:999px;padding:8px 11px;font-size:13px;font-weight:750}.chip button{border:0;background:transparent;padding:0;font-weight:900}
+.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:38px 0 15px}.sectionhead h2{font-size:clamp(30px,5vw,48px);letter-spacing:-2px;line-height:.95;margin:0}.sectionhead p{margin:5px 0 0;color:var(--muted)}
+.shuffle{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:10px 14px;font-weight:800;white-space:nowrap}
+.recipegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.recipe{background:#fff;border-radius:20px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.photo{aspect-ratio:4/3;background:#ddd;position:relative;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}.recipe:hover .photo img{transform:scale(1.025)}.area{position:absolute;left:10px;top:10px;background:#fff;border-radius:999px;padding:7px 9px;font-size:11px;font-weight:850}
+.recipebody{padding:14px;display:flex;flex-direction:column;flex:1}.recipe h3{font-size:22px;line-height:1.02;letter-spacing:-.7px;margin:0 0 10px}.recipefoot{margin-top:auto}
+.view{border:0;background:transparent;padding:2px 0 10px;text-decoration:underline;font-weight:800}.person{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:900;margin:7px 0 5px}.votes{display:flex;gap:6px}.votes button{flex:1;border:0;background:#efede9;border-radius:999px;padding:9px 5px}.votes button.active{outline:2px solid #111}.votes button.yes.active{background:var(--green)}.votes button.no.active{background:var(--red)}
+.matchflag{background:var(--orange);padding:8px 10px;border-radius:10px;font-size:12px;font-weight:900;margin-top:10px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:24px;padding:20px;margin-top:18px}.matches{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.mini{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}.mini img{width:100%;aspect-ratio:1.5;object-fit:cover;display:block}.mini div{padding:9px;font-weight:800;font-size:13px}
+.listrow{display:flex;gap:8px;margin-top:12px}.listrow input{flex:1;min-width:0;border:1.5px solid var(--ink);border-radius:999px;padding:12px 15px;background:#fff}.listrow button{border:0;background:var(--orange);border-radius:999px;padding:0 18px;font-weight:900}
+.grocery{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eee}.grocery span{flex:1}.grocery.done span{text-decoration:line-through;color:#aaa}.grocery button{border:0;background:transparent;font-size:18px}.grocery input{width:20px;height:20px;accent-color:#111}
+.ready{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.ready button{border:1.5px solid var(--ink);background:#fff;border-radius:14px;padding:14px;font-weight:900}.ready button.on{background:var(--green)}
+.readybanner{display:none;margin-top:10px;background:var(--ink);color:#fff;border-radius:14px;padding:13px;text-align:center;font-weight:900}.readybanner.show{display:block}.reset{width:100%;margin-top:10px;border:0;background:#efede9;border-radius:14px;padding:12px;font-weight:800}
+.status{font-size:12px;color:var(--muted);margin-top:14px}
+.bottomnav{display:none}
+.modalback{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;padding:18px;overflow:auto}.modalback.show{display:block}.modal{max-width:760px;margin:20px auto;background:var(--cream);border-radius:24px;overflow:hidden}.modalhero{position:relative}.modalhero img{width:100%;aspect-ratio:16/8;object-fit:cover;display:block}.close{position:absolute;right:12px;top:12px;width:40px;height:40px;border:0;border-radius:50%;font-size:22px}.modalbody{padding:22px}.modalbody h2{font-size:38px;line-height:.95;letter-spacing:-1.5px;margin:0 0 8px}.modalmeta{color:var(--muted);margin-bottom:16px}.ingredients{columns:2;column-gap:28px;padding-left:18px}.instructions{line-height:1.55;white-space:pre-line}
+.installnote{display:none;position:fixed;inset:auto 12px 18px 12px;background:#171717;color:#fff;z-index:60;padding:18px;border-radius:18px;box-shadow:0 10px 35px rgba(0,0,0,.25)}.installnote.show{display:block}.installnote button{float:right;border:0;background:#fff;border-radius:999px;padding:6px 10px}
+.loading{grid-column:1/-1;padding:30px;text-align:center;color:var(--muted)}
+@media(max-width:850px){.recipegrid{grid-template-columns:repeat(2,1fr)}.matches{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.shell{padding:14px 14px 92px}.topbar{padding-bottom:14px}.brand{font-size:26px}.pillbtn{font-size:12px;padding:8px 10px}.hero{border-radius:22px;padding:25px 18px 20px}.hero h1{letter-spacing:-2.7px}.searchrow{flex-direction:column}.searchrow button{padding:13px}.sectionhead{margin-top:30px;align-items:center}.sectionhead h2{font-size:34px}.recipegrid{grid-template-columns:1fr}.recipe h3{font-size:26px}.matches{grid-template-columns:repeat(2,1fr)}.ingredients{columns:1}.ready{grid-template-columns:1fr}.bottomnav{position:fixed;display:flex;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:30;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));justify-content:space-around}.bottomnav a{text-decoration:none;font-size:11px;font-weight:900;padding:7px 14px;border-radius:999px}.bottomnav a:nth-child(1){background:var(--orange)}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+  <div class="brand">GATHER<i>.</i></div>
+  <div class="topactions"><button class="pillbtn" id="installBtn">Install app</button><button class="pillbtn solid" id="copyBtn">Share with Ruby</button></div>
+</header>
+
+<section class="hero" id="discover">
+  <div class="eyebrow">Twitch + Ruby's kitchen</div>
+  <h1>What do you feel like eating?</h1>
+  <div class="searchrow"><input id="ideaInput" placeholder="Try tofu, Thai, spicy, aubergine, pasta…"><button id="ideaAdd">ADD</button></div>
+  <div class="chips" id="ideas"></div>
+</section>
+
+<div class="sectionhead">
+  <div><h2>Cook this?</h2><p id="recipeHint">Vegetarian ideas picked from your tags.</p></div>
+  <button class="shuffle" id="shuffleBtn">↻ New six</button>
+</div>
+<div class="recipegrid" id="recipes"><div class="loading">Loading recipe ideas…</div></div>
+
+<section class="panel" id="matchesSec">
+  <div class="sectionhead" style="margin:0 0 15px"><div><h2>This week's yeses</h2><p>Anything you both ❤️ stays here.</p></div></div>
+  <div class="matches" id="matches"></div>
+</section>
+
+<section class="panel" id="shop">
+  <div class="sectionhead" style="margin:0"><div><h2>Shopping list</h2><p>Anything else for the Coles order?</p></div></div>
+  <div class="listrow"><input id="groceryInput" placeholder="Oat milk, coffee, toilet paper…"><button id="groceryAdd">ADD</button></div>
+  <div id="groceries"></div>
+</section>
+
+<section class="panel">
+  <div class="sectionhead" style="margin:0"><div><h2>Ready to order?</h2><p>Both tap done when you've finished choosing.</p></div></div>
+  <div class="ready"><button id="aReady">Twitch: not done</button><button id="bReady">Ruby: not done</button></div>
+  <div class="readybanner" id="readyBanner">✓ Ready to place the grocery order</div>
+  <button class="reset" id="resetBtn">Start a new week</button>
+  <div class="status" id="status">Connecting to your shared board…</div>
+</section>
+</div>
+
+<nav class="bottomnav"><a href="#discover">DISCOVER</a><a href="#matchesSec">MATCHES</a><a href="#shop">SHOP</a></nav>
+
+<div class="modalback" id="modalBack"><div class="modal"><div class="modalhero"><img id="modalImg" alt=""><button class="close" id="modalClose">×</button></div><div class="modalbody"><h2 id="modalTitle"></h2><div class="modalmeta" id="modalMeta"></div><h3>Ingredients</h3><ul class="ingredients" id="modalIngredients"></ul><h3>Method</h3><div class="instructions" id="modalInstructions"></div></div></div></div>
+<div class="installnote" id="installNote"><button id="installClose">×</button><b>Install Gather</b><div id="installText" style="margin-top:8px;font-size:14px;line-height:1.4"></div></div>
+
+<script>
+const API='https://hvenejdzpyzasaufubyu.supabase.co/functions/v1/gather-api';
+const HOUSE=new URLSearchParams(location.search).get('household')||'';
+const MEALS='https://www.themealdb.com/api/json/v1/1/filter.php?c=Vegetarian';
+const LOOKUP='https://www.themealdb.com/api/json/v1/1/lookup.php?i=';
+let state={ideas:[],groceries:[],votes:{},ready:{a:false,b:false},matches:[],recipeSeed:0}, busy=false, catalogue=[], shown=[], shownKey='', deferredInstall=null;
+
+function id(x){return document.getElementById(x)}
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
+function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function recipeObj(m){return {id:String(m.idMeal),name:m.strMeal,thumb:m.strMealThumb,area:m.strArea||m.strCountry||'Vegetarian'}}
+const smart={
+ 'eggplant':['aubergine','eggplant'],'aubergine':['aubergine','eggplant'],
+ 'pasta':['pasta','penne','linguine','cannelloni','rotolo'],'noodles':['noodle','udon'],
+ 'spicy':['spicy','harissa','sichuan','chilli','chili','arrabiata','aji'],
+ 'protein':['tofu','bean','lentil','chickpea','egg','cheese','quinoa','paneer'],
+ 'high protein':['tofu','bean','lentil','chickpea','egg','cheese','quinoa','paneer'],
+ 'asian':['thai','chinese','japanese','vietnamese','filipino'],
+ 'mediterranean':['greek','turkish','moroccan','italian','spanish'],
+ 'creamy':['creamy','ricotta','cheese','coconut'],'curry':['curry','dal','paneer'],
+ 'beans':['bean','chickpea'],'bean':['bean','chickpea'],'tofu':['tofu'],
+ 'thai':['thai'],'mexican':['mexican'],'italian':['italian'],'indian':['india','indian'],
+ 'quick':['stir fry','stir-fry','salad','soup','fritters']
+};
+function terms(){
+ const phrases=(state.ideas||[]).map(norm).filter(Boolean), out=[];
+ phrases.forEach(p=>{out.push(p);p.split(' ').forEach(w=>{if(w.length>2)out.push(w)});(smart[p]||[]).forEach(x=>out.push(x))});
+ return [...new Set(out)];
+}
+function score(m,ts){
+ const name=norm(m.strMeal), area=norm((m.strArea||'')+' '+(m.strCountry||'')); let s=0;
+ ts.forEach(t=>{if(name.includes(t))s+=5;if(area.includes(t))s+=4;Object.entries(smart).forEach(([k,vals])=>{if((t===k||norm((state.ideas||[]).join(' ')).includes(k))&&vals.some(v=>name.includes(v)||area.includes(v)))s+=2})});
+ return s;
+}
+function stableHash(text){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function recipeKey(){return JSON.stringify({ideas:(state.ideas||[]).map(norm).sort(),seed:Number(state.recipeSeed)||0})}
+function chooseRecipes(){
+ if(!catalogue.length)return[];
+ const ts=terms(), key=recipeKey();
+ let arr=catalogue.map(m=>({m,s:score(m,ts),r:stableHash(String(m.idMeal)+'|'+key)}));
+ if(ts.length && arr.some(x=>x.s>0)){arr.sort((a,b)=>b.s-a.s || a.r-b.r)} else arr.sort((a,b)=>a.r-b.r);
+ const positive=arr.filter(x=>x.s>0), zero=arr.filter(x=>x.s===0);
+ const pool=(positive.length>=6?positive:positive.concat(zero));
+ return pool.slice(0,6).map(x=>x.m);
+}
+async function loadCatalogue(){
+ try{const r=await fetch(MEALS);const d=await r.json();catalogue=d.meals||[];renderRecipes(true)}
+ catch(e){id('recipes').innerHTML='<div class="loading">Could not load recipes right now. Try refreshing.</div>'}
+}
+async function loadState(){
+ if(!HOUSE){id('status').textContent='This Gather link is missing its private household key.';return}
+ try{const r=await fetch(API+'?household='+encodeURIComponent(HOUSE),{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();if(!busy){state=d.state;renderAll()}id('status').textContent='Shared + synced'}
+ catch(e){id('status').textContent='Could not sync — check your connection'}
+}
+async function action(op,payload){
+ if(!HOUSE){id('status').textContent='This Gather link is missing its private household key.';return}
+ busy=true;;id('status').textContent='Saving…';
+ try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({household:HOUSE,op},payload||{}))});if(!r.ok)throw 0;const d=await r.json();state=d.state;renderAll();id('status').textContent='Saved + synced'}
+ catch(e){id('status').textContent='Could not save — try again'}busy=false
+}
+function renderIdeas(){
+ const b=id('ideas');b.innerHTML='';
+ if(!(state.ideas||[]).length){const c=el('span','chip','Add a craving ↑');b.append(c);return}
+ state.ideas.forEach((t,i)=>{const c=el('span','chip');c.append(document.createTextNode(t+' '));const x=el('button','', '×');x.onclick=()=>action('removeIdea',{index:i});c.append(x);b.append(c)})
+}
+function updateRecipeCard(card,ro){
+ const v=(state.votes||{})[ro.id]||{},matched=v.a==='yes'&&v.b==='yes';
+ card.querySelectorAll('[data-person][data-value]').forEach(btn=>{
+   const person=btn.dataset.person,value=btn.dataset.value,current=v[person];
+   btn.className=(current===value?'active ':'')+value;
+ });
+ let flag=card.querySelector('.matchflag');
+ if(matched&&!flag){flag=el('div','matchflag','♥ You both want this');card.querySelector('.recipefoot').append(flag)}
+ if(!matched&&flag)flag.remove();
+}
+function renderRecipes(force=false){
+ if(!catalogue.length)return;
+ const key=recipeKey();
+ const needsBuild=force||!shown.length||shownKey!==key||!id('recipes').querySelector('.recipe');
+ const tags=(state.ideas||[]).join(', ');id('recipeHint').textContent=tags?'Based on: '+tags:'Vegetarian ideas — add tags above to personalise them.';
+ if(!needsBuild){
+   id('recipes').querySelectorAll('.recipe[data-meal-id]').forEach(card=>{
+     const ro=shown.map(recipeObj).find(x=>x.id===card.dataset.mealId);if(ro)updateRecipeCard(card,ro)
+   });
+   return;
+ }
+ shown=chooseRecipes();shownKey=key;
+ const b=id('recipes');b.innerHTML='';
+ shown.forEach(m=>{
+   const ro=recipeObj(m),v=(state.votes||{})[ro.id]||{},matched=v.a==='yes'&&v.b==='yes';
+   const card=el('article','recipe');card.dataset.mealId=ro.id;
+   const ph=el('div','photo');const img=new Image();img.src=ro.thumb;img.alt=ro.name;img.loading='lazy';ph.append(img,el('span','area',ro.area||'Vegetarian'));card.append(ph);
+   const body=el('div','recipebody');body.append(el('h3','',ro.name));
+   const view=el('button','view','View recipe →');view.onclick=()=>openRecipe(ro.id);body.append(view);
+   const foot=el('div','recipefoot');foot.append(el('div','person','TWITCH'));let a=el('div','votes');a.append(voteBtn(ro,'a','yes','❤️',v.a),voteBtn(ro,'a','maybe','🤷',v.a),voteBtn(ro,'a','no','✕',v.a));foot.append(a,el('div','person','RUBY'));let rb=el('div','votes');rb.append(voteBtn(ro,'b','yes','❤️',v.b),voteBtn(ro,'b','maybe','🤷',v.b),voteBtn(ro,'b','no','✕',v.b));foot.append(rb);if(matched)foot.append(el('div','matchflag','♥ You both want this'));body.append(foot);card.append(body);b.append(card)
+ })
+}
+function voteBtn(ro,p,v,label,current){const b=el('button',(current===v?'active ':'')+v,label);b.dataset.person=p;b.dataset.value=v;b.onclick=()=>action('vote',{mealId:ro.id,person:p,value:v,meal:ro});return b}
+function renderMatches(){
+ const b=id('matches');b.innerHTML='';const ms=state.matches||[];
+ if(!ms.length){b.append(el('div','status','No mutual ❤️s yet.'));return}
+ ms.forEach(m=>{const c=el('div','mini');if(m.thumb){const im=new Image();im.src=m.thumb;im.loading='lazy';c.append(im)}c.append(el('div','',m.name));c.onclick=()=>openRecipe(m.id);b.append(c)})
+}
+function renderGroceries(){
+ const b=id('groceries');b.innerHTML='';
+ if(!(state.groceries||[]).length){b.append(el('div','status','Your list is empty.'));return}
+ state.groceries.forEach((g,i)=>{const r=el('div','grocery '+(g.d?'done':''));const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!g.d;cb.onchange=()=>action('toggleGrocery',{index:i});const x=el('button','', '×');x.onclick=()=>action('deleteGrocery',{index:i});r.append(cb,el('span','',g.t),x);b.append(r)})
+}
+function renderReady(){const a=id('aReady'),b=id('bReady');a.textContent='Twitch: '+(state.ready&&state.ready.a?'done ✓':'not done');b.textContent='Ruby: '+(state.ready&&state.ready.b?'done ✓':'not done');a.className=state.ready&&state.ready.a?'on':'';b.className=state.ready&&state.ready.b?'on':'';id('readyBanner').className='readybanner '+(state.ready&&state.ready.a&&state.ready.b?'show':'')}
+function renderAll(){renderIdeas();renderRecipes();renderMatches();renderGroceries();renderReady()}
+async function openRecipe(mealId){
+ id('modalBack').classList.add('show');id('modalTitle').textContent='Loading…';id('modalIngredients').innerHTML='';id('modalInstructions').textContent='';
+ try{const r=await fetch(LOOKUP+encodeURIComponent(mealId));const d=await r.json(),m=d.meals&&d.meals[0];if(!m)throw 0;id('modalImg').src=m.strMealThumb;id('modalTitle').textContent=m.strMeal;id('modalMeta').textContent=[m.strArea,m.strCategory].filter(Boolean).join(' · ');for(let i=1;i<=20;i++){const ing=(m['strIngredient'+i]||'').trim(),meas=(m['strMeasure'+i]||'').trim();if(ing)id('modalIngredients').append(el('li','',(meas?meas+' ':'')+ing))}id('modalInstructions').textContent=m.strInstructions||'No method available.'}
+ catch(e){id('modalTitle').textContent='Could not load recipe';id('modalInstructions').textContent='Try again in a moment.'}
+}
+id('ideaAdd').onclick=()=>{const t=id('ideaInput').value.trim();if(t){action('addIdea',{text:t});id('ideaInput').value=''}};
+id('ideaInput').onkeydown=e=>{if(e.key==='Enter')id('ideaAdd').click()};
+id('groceryAdd').onclick=()=>{const t=id('groceryInput').value.trim();if(t){action('addGrocery',{text:t});id('groceryInput').value=''}};
+id('groceryInput').onkeydown=e=>{if(e.key==='Enter')id('groceryAdd').click()};
+id('aReady').onclick=()=>action('toggleReady',{person:'a'});id('bReady').onclick=()=>action('toggleReady',{person:'b'});
+id('resetBtn').onclick=()=>{if(confirm('Start a new week? This clears tags, votes, matches and the grocery list.'))action('reset',{})};
+id('shuffleBtn').onclick=()=>action('shuffleRecipes',{});
+id('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);id('status').textContent='Link copied — send it to Ruby ♥'}catch(e){prompt('Copy this link:',location.href)}};
+id('modalClose').onclick=()=>id('modalBack').classList.remove('show');id('modalBack').onclick=e=>{if(e.target===id('modalBack'))id('modalBack').classList.remove('show')};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+id('installBtn').onclick=async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;return}const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);id('installText').textContent=ios?'On iPhone: open this page in Safari → tap Share → Add to Home Screen.':'In your browser menu, choose “Install app” or “Add to Home screen”.';id('installNote').classList.add('show')};
+id('installClose').onclick=()=>id('installNote').classList.remove('show');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+loadState();loadCatalogue();setInterval(loadState,3000);
+</script>
+</body>
+</html>
