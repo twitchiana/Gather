@@ -82,7 +82,7 @@
 
     const pref=state.cuisinePref||'any';
     const prefLabels={any:'Popular vegetarian dinners',british_american:'British / American',asian:'Asian',italian:'Italian'};
-    const tags=(state.ideas||[]).join(', '),passed=rejected.size;
+    const tags=(state.ideas||[]).join(', '),passed=[...rejected].filter(x=>x.startsWith('spoon:')).length;
     const hint=document.getElementById('recipeHint');
     if(hint)hint.textContent=prefLabels[pref]+(tags?' · based on: '+tags:'')+(passed?' · '+passed+' passed this week':'');
 
@@ -119,6 +119,7 @@
   };
 
   openRecipe=async function(mealId){
+    if(!String(mealId).startsWith('spoon:')){fallbackOpenRecipe(mealId);return}
     if(failed){fallbackOpenRecipe(mealId);return}
     id('modalBack').classList.add('show');
     id('modalTitle').textContent='Loading…';
@@ -147,8 +148,6 @@
   };
 
   loadCatalogue=function(){return fetchPool(true)};
-
-  // Replace the old MealDB cards as soon as this engine loads.
   pool=[];poolSig='';renderKey='';failed=false;
   const b=document.getElementById('recipes');if(b)b.innerHTML='<div class="loading">Finding familiar vegetarian dinners…</div>';
   fetchPool(true);
