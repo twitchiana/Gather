@@ -36,6 +36,20 @@ jobs:
           scripts = f'<script src="cuisine.js?v={version}"></script>\n<script src="spoonacular.js?v={version}"></script>\n'
           if 'spoonacular.js' not in s:
               s = s.replace('</body>', scripts + '</body>')
+
+          old_house = "const HOUSE=new URLSearchParams(location.search).get('household')||'';"
+          new_house = """const HOUSE_PARAM=new URLSearchParams(location.search).get('household')||'';
+if(HOUSE_PARAM){
+  try{localStorage.setItem('gather_household',HOUSE_PARAM)}catch(e){}
+  try{document.cookie='gather_household='+encodeURIComponent(HOUSE_PARAM)+'; path=/Gather/; max-age=31536000; SameSite=Lax'}catch(e){}
+}
+function gatherSavedHousehold(){
+  try{const saved=localStorage.getItem('gather_household');if(saved)return saved}catch(e){}
+  try{const m=document.cookie.match(/(?:^|; )gather_household=([^;]+)/);if(m)return decodeURIComponent(m[1])}catch(e){}
+  return '';
+}
+const HOUSE=HOUSE_PARAM||gatherSavedHousehold();"""
+          s = s.replace(old_house,new_house)
           s = s.replace("navigator.serviceWorker.register('sw.js')", f"navigator.serviceWorker.register('sw.js?v={version}')")
           s = s.replace('</head>', f'<meta name="gather-build" content="{version}">\n</head>')
           p.write_text(s)
