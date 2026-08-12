@@ -1,4 +1,5 @@
 (() => {
+  const PAUSE_EDAMAM=true;
   const style=document.createElement('style');
   style.textContent=`
     .recipe-source-state{margin:-7px 0 12px;padding:9px 12px;border-radius:12px;font-size:12px;font-weight:800;line-height:1.3;background:#eee9df;color:var(--muted)}
@@ -18,11 +19,15 @@
     return n;
   }
   function setState(kind,text){const n=notice();n.className='recipe-source-state '+kind;n.textContent=text;}
-  setState('','Checking recipe source…');
+  setState(PAUSE_EDAMAM?'warn':'','Recipe feed: backup library — Edamam paused while plan is updated');
 
   const nativeFetch=window.fetch.bind(window);
   window.fetch=async function(input,init){
     const url=typeof input==='string'?input:(input&&input.url)||'';
+    if(PAUSE_EDAMAM&&url.includes('/functions/v1/gather-recipes')&&url.includes('mode=search')){
+      setState('warn','Recipe feed: backup library — Edamam paused while plan is updated');
+      return new Response(JSON.stringify({error:'Recipe feed paused while Edamam plan is updated'}),{status:503,headers:{'Content-Type':'application/json'}});
+    }
     const response=await nativeFetch(input,init);
     if(url.includes('/functions/v1/gather-recipes')&&url.includes('mode=search')){
       if(response.ok){
